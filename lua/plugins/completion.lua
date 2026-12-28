@@ -18,7 +18,17 @@ return {
     local cmp = require("cmp")
     local luasnip = require("luasnip")
 
+    -- Sem sugestões dentro de comentários (senão "//" lista diretórios e o Enter aceita um)
+    local default_enabled = require("cmp.config.default")().enabled
+    local function in_comment()
+      local ok, parser = pcall(vim.treesitter.get_parser, 0)
+      if not ok or not parser then return false end
+      parser:parse() -- a árvore pode estar atrasada em relação ao que foi digitado
+      return require("cmp.config.context").in_treesitter_capture("comment")
+    end
+
     cmp.setup({
+      enabled = function() return default_enabled() and not in_comment() end,
       snippet = {
         expand = function(args) luasnip.lsp_expand(args.body) end,
       },

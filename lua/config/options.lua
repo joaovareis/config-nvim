@@ -39,6 +39,17 @@ vim.filetype.add({
   extension = { xacro = "xml", urdf = "xml", sdf = "xml", launch = "xml" },
 })
 
+-- Enter (r) e o/O (o) não repetem o "//" na linha nova.
+-- O schedule faz rodar depois do ftplugin, que liga essas opções de novo.
+vim.api.nvim_create_autocmd("FileType", {
+  callback = function(ev)
+    vim.schedule(function()
+      if not vim.api.nvim_buf_is_valid(ev.buf) then return end
+      vim.api.nvim_buf_call(ev.buf, function() vim.opt_local.formatoptions:remove({ "r", "o" }) end)
+    end)
+  end,
+})
+
 -- Diagnósticos (erros/avisos do LSP) no estilo VSCode
 vim.diagnostic.config({
   virtual_text = { prefix = "●", spacing = 2 },
